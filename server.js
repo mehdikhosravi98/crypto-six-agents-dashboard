@@ -44,6 +44,13 @@ http.createServer(async(req,res)=>{
     try { return send(res,200,JSON.stringify(await getMarkets())); }
     catch(e){ const c=cache.get('markets'); if(c) return send(res,200,JSON.stringify({...c.data,stale:true})); return send(res,503,JSON.stringify({error:'Market list unavailable',detail:e.message})); }
   }
+  if(u.pathname==='/api/ticker') {
+    const pair=(u.searchParams.get('pair')||'XBTUSD').toUpperCase();
+    if(!/^[A-Z0-9.]{2,24}$/.test(pair)) return send(res,400,JSON.stringify({error:'Invalid pair'}));
+    const key='ticker:'+pair,old=cache.get(key);if(old&&Date.now()-old.ts<2500)return send(res,200,JSON.stringify(old.data));
+    try{const r=await fetch(`https://api.kraken.com/0/public/Ticker?pair=${encodeURIComponent(pair)}`,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('Kraken ticker HTTP '+r.status);const j=await r.json();if(j.error?.length)throw Error(j.error.join(', '));const ticker=Object.values(j.result||{})[0];if(!ticker)throw Error('No ticker data');const data={pair,price:+ticker.c[0],high:+ticker.h[1],low:+ticker.l[1],volume:+ticker.v[1],source:'Kraken Spot'};cache.set(key,{ts:Date.now(),data});return send(res,200,JSON.stringify(data));}
+    catch(e){if(old)return send(res,200,JSON.stringify({...old.data,stale:true}));return send(res,503,JSON.stringify({error:'Ticker unavailable',detail:e.message}));}
+  }
   if(u.pathname==='/api/klines') {
     const pair=(u.searchParams.get('pair')||'XBTUSD').toUpperCase();
     const interval=u.searchParams.get('interval')||'15m';

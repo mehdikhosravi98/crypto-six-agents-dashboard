@@ -1,8 +1,8 @@
 {
-  "name": "crypto-six-agents-dashboard",
-  "version": "1.0.0",
+  "name": "nabz-arz-dashboard",
+  "version": "3.0.0",
   "private": true,
-  "description": "Persian live crypto market dashboard with paper trading",
+  "description": "Persian live crypto market monitor with technical analysis, signal agents, TradingView chart and multi-source news",
   "scripts": {
     "start": "node server.js"
   },
