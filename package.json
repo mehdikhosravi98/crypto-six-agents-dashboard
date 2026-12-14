@@ -1,0 +1,12 @@
+{
+  "name": "crypto-six-agents-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Persian live crypto market dashboard with paper trading",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
